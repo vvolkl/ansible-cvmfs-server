@@ -1,0 +1,4 @@
+ansible_user: almalinux
+repositories:
+  - testing.psi.ch
+geo_api_license_key: NONE

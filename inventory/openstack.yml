@@ -1,0 +1,19 @@
+plugin: openstack.cloud.openstack
+expand_hostvars: true
+fail_on_errors: true
+
+filters:
+  metadata:
+    cvmfs_project: psi-t3
+
+# A comma-separated cvmfs_role tag puts the host into every listed group.
+keyed_groups:
+  - key: metadata.cvmfs_role.split(',')
+    prefix: ''
+    separator: ''
+
+groups:
+  cvmfs: true
+
+compose:
+  ansible_host: public_v4 | default(private_v4)

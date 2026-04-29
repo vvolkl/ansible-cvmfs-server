@@ -1,0 +1,33 @@
+---
+- name: Provision CVMFS hosts on OpenStack
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    image: AlmaLinux 9
+    flavor: m1.medium
+    network: private
+    keypair: my-key
+    instances:
+      - { name: cvmfs-stratum0, roles: [stratum_0] }
+      - { name: cvmfs-stratum1, roles: [stratum_1s] }
+      - { name: cvmfs-proxy-1,  roles: [proxies] }
+      - { name: cvmfs-proxy-2,  roles: [proxies, clients] }
+      - { name: cvmfs-client-1, roles: [clients] }
+
+  tasks:
+    - name: Create CVMFS VMs
+      openstack.cloud.server:
+        state: present
+        name: "{{ item.name }}"
+        image: "{{ image }}"
+        flavor: "{{ flavor }}"
+        network: "{{ network }}"
+        key_name: "{{ keypair }}"
+        auto_ip: true
+        meta:
+          cvmfs_role: "{{ item.roles | join(',') }}"
+          cvmfs_project: psi-t3
+        wait: true
+      loop: "{{ instances }}"
